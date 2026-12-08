@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Étape 7 – Popups</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: Arial, sans-serif; }
+    #page { display: flex; height: 100%; }
+    #panneau { width: 280px; padding: 15px; background: #006B2D; color: white; }
+    #panneau h1 { font-size: 20px; margin: 0 0 10px; }
+    #panneau p { font-size: 14px; line-height: 1.5; }
+    #map { flex: 1; }
+    .legende { background: white; padding: 6px 10px; border-radius: 5px;
+               box-shadow: 0 1px 5px rgba(0,0,0,0.4); line-height: 1.6; font-size: 13px; }
+    .legende i { display: inline-block; width: 12px; height: 12px;
+                 border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .legende span { display: inline-block; width: 16px; height: 10px; margin-right: 6px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <div id="page">
+    <div id="panneau">
+      <h1>Ressources en eau du Burkina Faso</h1>
+      <p>Étape 7 : cliquez sur une ville pour afficher son nom et sa population.</p>
+    </div>
+    <div id="map"></div>
+  </div>
+  <script>
+    // Étape 1 – Créer la carte, centrée sur le Burkina Faso (latitude, longitude, zoom)
+    var map = L.map('map').setView([12.3, -1.6], 7);
+
+    // Étape 3 – Fond de carte OpenStreetMap
+    var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; contributeurs OpenStreetMap'
+    }).addTo(map);
+
+    // Étape 4 – Des points avec leurs coordonnées, au format GeoJSON : [longitude, latitude]
+    var villes = { "type": "FeatureCollection", "features": [
+      { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-1.5197, 12.3714] },
+        "properties": { "nom": "Ouagadougou", "population": 2415266 } },
+      { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-4.2979, 11.1771] },
+        "properties": { "nom": "Bobo-Dioulasso", "population": 904920 } },
+      { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-2.3627, 12.2526] },
+        "properties": { "nom": "Koudougou", "population": 160239 } },
+      { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-2.4216, 13.5828] },
+        "properties": { "nom": "Ouahigouya", "population": 124587 } },
+      { "type": "Feature", "geometry": { "type": "Point", "coordinates": [0.3584, 12.0616] },
+        "properties": { "nom": "Fada N'Gourma", "population": 73200 } }
+    ]};
+    var coucheVilles = L.geoJSON(villes, {
+      // Étape 7 – Une popup pour chaque ville
+      onEachFeature: function (f, couche) {
+        couche.bindPopup('<b>' + f.properties.nom + '</b><br>'
+          + f.properties.population.toLocaleString('fr-FR') + ' habitants (RGPH 2019)');
+      }
+    }).addTo(map);
+
+    // Étape 5 – Groupe de couches : fonds au choix + couches à cocher
+    var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'
+      + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Images &copy; Esri' });
+    var fonds = { 'Plan OSM': osm, 'Satellite': sat };
+    var couches = { 'Villes': coucheVilles };
+    var menu = L.control.layers(fonds, couches, { collapsed: false }).addTo(map);
+
+    // Étape 6 – Échelle et légende
+    L.control.scale({ imperial: false }).addTo(map);
+    var legende = L.control({ position: 'bottomright' });
+    legende.onAdd = function () {
+      var d = L.DomUtil.create('div', 'legende');
+      d.innerHTML = '<b>Légende</b><br>'
+        + '<img src="https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png" height="14"> Ville<br>';
+      return d;
+    };
+    legende.addTo(map);
+  </script>
+</body>
+</html>

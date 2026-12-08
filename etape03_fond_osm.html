@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Étape 3 – Fond OpenStreetMap</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: Arial, sans-serif; }
+    #page { display: flex; height: 100%; }
+    #panneau { width: 280px; padding: 15px; background: #006B2D; color: white; }
+    #panneau h1 { font-size: 20px; margin: 0 0 10px; }
+    #panneau p { font-size: 14px; line-height: 1.5; }
+    #map { flex: 1; }
+  </style>
+</head>
+<body>
+  <div id="page">
+    <div id="panneau">
+      <h1>Ressources en eau du Burkina Faso</h1>
+      <p>Étape 3 : le fond OpenStreetMap est affiché sous la carte.</p>
+    </div>
+    <div id="map"></div>
+  </div>
+  <script>
+    // Étape 1 – Créer la carte, centrée sur le Burkina Faso (latitude, longitude, zoom)
+    var map = L.map('map').setView([12.3, -1.6], 7);
+
+    // Étape 3 – Fond de carte OpenStreetMap
+    var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; contributeurs OpenStreetMap'
+    }).addTo(map);
+
+    // Un premier repère : Ouagadougou
+    L.marker([12.3714, -1.5197]).addTo(map);
+  </script>
+</body>
+</html>
